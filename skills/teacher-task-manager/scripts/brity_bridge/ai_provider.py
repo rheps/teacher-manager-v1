@@ -442,7 +442,7 @@ def cached_key_check(provider: str, api_key: str) -> tuple[str, str]:
 # PRICE_PAGES again and update this table and PRICE_TABLE_DATE in the same change. Never from
 # memory. The screen always shows the date, and after PRICE_STALE_DAYS it shows no amount.
 
-PRICE_TABLE_DATE = "2026-12-24"
+PRICE_TABLE_DATE = "2026-12-29"
 PRICE_STALE_DAYS = 60
 PRICE_KRW_PER_USD = 1400  # assumed rate for the rough range, not a quote
 PRICE_PAGES = {

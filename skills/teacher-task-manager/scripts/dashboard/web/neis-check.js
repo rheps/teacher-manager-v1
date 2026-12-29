@@ -53,7 +53,7 @@
   function check(recs, row, cols, opt) {
     const both = (opt && opt.both) || 'ask';
     const list = (code, text) => ({ state: 'list', code, text });
-    if (!cols.length) return recs.length ? list('NO_CLASS', '나이스에는 수업이 없는 날') : { state: 'none' };
+    if (!cols.length) return recs.length ? list('NO_CLASS', '나이스 출결 표가 비어 있음') : { state: 'none' };
     if (!row) return recs.length ? list('NO_STUDENT', '나이스에서 이 학생을 찾지 못함') : { state: 'none' };
     const marked = cols.filter(c => row.marks[c]), one = recs.length === 1 ? recs[0] : null, held = row.close || '';
     if (!recs.length) {
@@ -140,7 +140,7 @@
     };
     const a = recs.length ? recs.map(tmLine) : '없음';
     let b;
-    if (none) b = '수업 없는 날';
+    if (none) b = '표가 비어 있음';
     else if (!row) b = [[['학생 없음', 1]]];
     else if (h) {
       const p = span(h.kind, marked, cols);
@@ -179,7 +179,7 @@
     const over = uniq(recs.flatMap(r => r.p).filter(c => !cols.includes(c))), extra = f.all ? f.marked.filter(c => !f.all.has(c)) : [];
     const lack = [recs.some(r => !r.cat) ? '구분' : '', recs.some(r => !r.kind) ? '종류' : ''].filter(Boolean).join('과 ') || '맞는 구분이나 종류';
     switch (res.code) {
-      case 'NO_CLASS': return '수업이 없는 날이라서 ' + no;
+      case 'NO_CLASS': return '나이스 출결 표가 비어 있어서 ' + no;
       case 'NO_STUDENT': return recs.length ? '나이스에 학생이 없어서 ' + no : '나이스에 학생이 없음';
       case 'NOT_IN_TM': return f.h && f.h.kind ? 'TM에 없음' : 'TM에 없음 · 종류 선택 필요';
       case 'NO_REASON': return 'TM에 사유가 없어서 고치지 않음';

@@ -18,6 +18,7 @@ import time
 import urllib.error
 import urllib.parse
 import urllib.request
+import zlib
 from dataclasses import dataclass
 from datetime import datetime
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
@@ -203,15 +204,26 @@ def _json_object(raw):
     return value if isinstance(value, dict) else None
 
 
+def _unzipped(raw):
+    """The bytes of a gzipped answer, or None when it is cut, broken or too long."""
+    unzip = zlib.decompressobj(16 + zlib.MAX_WBITS)
+    try:
+        text = unzip.decompress(raw, _MAX_ANSWER_BYTES + 1)
+    except zlib.error:
+        return None
+    return text if unzip.eof else None
+
+
 def _http_request(method, url, body, headers, timeout):
     """(status, object or None). ServerNoAnswer when no readable answer came back."""
     data = None if body is None else json.dumps(body, ensure_ascii=False).encode("utf-8")
-    request = urllib.request.Request(url, data=data, headers=headers, method=method)
+    request = urllib.request.Request(url, data=data, headers={**headers, "Accept-Encoding": "gzip"}, method=method)
     try:
         opener = urllib.request.build_opener(_NoRedirect, tls.FailoverHTTPSHandler())
         with opener.open(request, timeout=timeout) as response:
             raw = response.read(_MAX_ANSWER_BYTES + 1)
             status = response.status
+            zipped = response.headers.get("Content-Encoding", "").strip().lower() == "gzip"
     except urllib.error.HTTPError as error:
         try:
             return error.code, _json_object(error.read(_MAX_ERROR_BYTES))
@@ -219,7 +231,9 @@ def _http_request(method, url, body, headers, timeout):
             return error.code, None
     except (OSError, http.client.HTTPException):
         raise ServerNoAnswer() from None
-    value = _json_object(raw) if len(raw) <= _MAX_ANSWER_BYTES else None
+    if zipped and len(raw) <= _MAX_ANSWER_BYTES:
+        raw = _unzipped(raw)
+    value = _json_object(raw) if raw is not None and len(raw) <= _MAX_ANSWER_BYTES else None
     if value is None:
         raise ServerNoAnswer()
     return status, value

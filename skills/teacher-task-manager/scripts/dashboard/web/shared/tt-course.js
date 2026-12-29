@@ -48,6 +48,30 @@
   }
   const DTneed = () => X.data.needAll;
 
+  // The students of the grade out of 전교생 명단 (학교 업무), so that nobody types the school's list a second time. A student
+  // who is here already is found by the name when only one student of the grade has it (the class or number may have changed),
+  // otherwise by class and number; the courses asked for stay with that student.
+  async function takeStudents(p, grade, roster) {
+    let r;
+    try { r = await p.ask('/v1/data/school-students', { action: 'read', payload: { year: p.v.term.year } }); } catch (_) { r = null; }
+    if (!r || r.status !== 200 || !Array.isArray(r.body?.rows)) { p.say(r?.status === 403 ? K.takeDenied : p.words('failed')); return; }
+    const list = r.body.year === p.v.term.year ? r.body.rows.filter(s => s.grade === grade && s.status === '재적') : [];
+    if (!list.length) { p.say(K.takeNone); return; }
+    const times = rows => rows.reduce((m, s) => m.set(s.name, (m.get(s.name) || 0) + 1), new Map());
+    const cell = s => s.group + '/' + s.number, left = new Set(roster), here = times(roster), there = times(list), found = new Map();
+    const claim = (s, o) => { if (o && left.has(o)) { left.delete(o); found.set(s, o); } };
+    for (const s of list) if (here.get(s.name) === 1 && there.get(s.name) === 1) claim(s, roster.find(o => o.name === s.name));
+    for (const s of list) if (!found.has(s)) claim(s, roster.find(o => left.has(o) && o.name === s.name && cell(o) === cell(s)));
+    const rows = list.map(s => ({ ...(found.has(s) ? { id: found.get(s).id } : {}), grade, group: s.group, number: s.number, name: s.name }))
+      .filter((s, i) => { const o = found.get(list[i]); return !o || cell(o) !== cell(s); });
+    if (rows.length > 500) { p.say(p.words('capacity')); return; }
+    if (rows.length) {
+      const done = await p.write('rosterBatch', { rows });
+      if (!done.ok) { if (done.error !== 'lost') p.say(p.words(done.error)); return; }
+    }
+    p.say(K.pasted(list.length));
+  }
+
   function CourseForm({ p, grade, course, close }) {
     const staff = p.v.staff || [];
     const [f, setF] = useState(() => course ? { subject: course.subject, teacher: course.teacher, capacity: course.capacity, timeBand: course.timeBand }
@@ -130,7 +154,7 @@
     const demandOf = c => (plan.demands || []).find(d => d.course === c.id);
     const count = (c, status) => c.requests.filter(r => r.status === status).length;
     return html`<div class="tt-stage">${gradePick(v, grade, g => { setGrade(g); setOpen(''); setForm(''); })}</div>
-      <${Card} title=${K.roster} small=${roster.length ? K.rosterCount(roster.length) : ''} right=${html`<${Btn} disabled=${p.off} onClick=${() => setForm(form === 'paste' ? '' : 'paste')}>${K.paste}<//>`}>
+      <${Card} title=${K.roster} small=${roster.length ? K.rosterCount(roster.length) : ''} right=${html`<${Btn} disabled=${p.off} onClick=${() => takeStudents(p, grade, roster)}>${K.take}<//><${Btn} disabled=${p.off} onClick=${() => setForm(form === 'paste' ? '' : 'paste')}>${K.paste}<//>`}>
         ${form === 'paste' ? html`<${RosterPaste} p=${p} grade=${grade} roster=${roster} close=${() => setForm('')} />` : null}
         ${groups.length ? groups.map(g => { const list = roster.filter(r => r.group === g).sort((a, b) => a.number - b.number), on = klass === g;
           return html`<${Row} open=${on} toggle=${() => setKlass(on ? 0 : g)} kind=${X.classOf(grade, g)} text=${K.rosterCount(list.length)}>

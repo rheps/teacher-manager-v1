@@ -32,7 +32,7 @@ import parse_settings
 
 MAX_BYTES = 20 * 1024 * 1024
 MAX_STUDENTS = 4000
-SUFFIXES = (".xlsx", ".xls", ".csv", ".tsv")
+SUFFIXES = (".xlsx", ".xlsm", ".xls", ".csv", ".tsv")
 GRID_ROWS, GRID_COLUMNS = 5000, 30
 
 _ROLES = {
@@ -44,6 +44,7 @@ _ROLES = {
 }
 _TITLE = re.compile(r"(\d{1,2})\s*학년\s*(\d{1,2})\s*반")
 _GRADE_ONLY = re.compile(r"(\d{1,2})\s*학년")
+_MORE_GRADES = re.compile(r"\d\s*(?:학년)?\s*[,·~&-]\s*\d{1,2}\s*학년")
 _PAIR = re.compile(r"(?<!\d)([1-6])\s*-\s*(\d{1,2})(?!\d)")
 
 
@@ -177,6 +178,16 @@ def _clean(grid):
     return [[str(cell if cell is not None else "").strip() for cell in row] for row in grid]
 
 
+def _own_grade(rows, stem: str) -> list[dict]:
+    """A file named after one grade (선택과목 명렬표_1학년) is that grade's list. A row of another grade comes from a sheet
+    that was left in the workbook when it was copied from another year, so it is not taken."""
+    named = {int(match) for match in _GRADE_ONLY.findall(stem)}
+    if len(named) != 1 or _MORE_GRADES.search(stem):
+        return rows
+    own = [row for row in rows if row.get("grade") in named]
+    return own if len(own) * 2 > len(rows) else rows
+
+
 def students(sheets, file_name: str = "") -> dict:
     """sheets: [(name, [[cell, ...], ...])] -> the answer of `read`."""
     found: list[dict] = []
@@ -224,7 +235,7 @@ def students(sheets, file_name: str = "") -> dict:
         if grid is None:
             raise Unreadable("empty")
         return {"rows": [], "loose": [], "grid": [row[:GRID_COLUMNS] for row in grid[:GRID_ROWS] if any(row)]}
-    return {"rows": found, "loose": loose, "grid": None}
+    return {"rows": _own_grade(found, stem), "loose": loose, "grid": None}
 
 
 PLACE_ROLES = ("", "class", "number", "name")
@@ -336,7 +347,10 @@ def _open(name: str, data: bytes):
     if suffix not in SUFFIXES or not data or len(data) > MAX_BYTES:
         raise Unreadable("file")
     try:
-        if suffix == ".xlsx":
+        if suffix in (".xlsx", ".xlsm"):
+            # A workbook with a password is an OLE file that only holds the locked workbook.
+            if data[:4] == b"\xd0\xcf\x11\xe0" and "EncryptedPackage".encode("utf-16-le") in data:
+                raise Unreadable("locked")
             return _xlsx_sheets(data), suffix
         if suffix == ".xls":
             return _xls_sheets(data), suffix

@@ -2814,7 +2814,9 @@ class Api:
             return {"error": "unread"}
         try:
             return student_list.grids(name, base64.b64decode(data, validate=True))
-        except (student_list.Unreadable, binascii.Error, ValueError):
+        except student_list.Unreadable as error:
+            return {"error": "locked" if str(error) == "locked" else "unread"}
+        except (binascii.Error, ValueError):
             return {"error": "unread"}
 
     # ----- 학교 업무 › 전교생 명단 -----
@@ -2832,7 +2834,9 @@ class Api:
             return {"error": "unread"}
         try:
             return student_list.read(name, base64.b64decode(data, validate=True))
-        except (student_list.Unreadable, binascii.Error, ValueError):
+        except student_list.Unreadable as error:
+            return {"error": "locked" if str(error) == "locked" else "unread"}
+        except (binascii.Error, ValueError):
             return {"error": "unread"}
 
     @guarded

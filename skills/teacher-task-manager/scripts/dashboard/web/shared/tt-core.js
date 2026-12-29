@@ -312,6 +312,37 @@
 
   /* ---------- the wire ---------- */
   const requestId = () => Array.from(crypto.getRandomValues(new Uint8Array(16)), x => x.toString(16).padStart(2, '0')).join('');
+  // Whether what a command was pressed on is the same in two answers of the server. A command of a teacher names its lessons,
+  // requests and notices: those have to be equal, and the server judges the rest. Any other command needs the whole timetable equal.
+  const NAMED = ['swap', 'swapFind', 'reply', 'withdraw', 'claim', 'offer', 'ack', 'cover'];
+  const PASSING = new Set(['version', 'receipt', 'notices', 'requests', 'openIds', 'history', 'roleHistory', 'unassigned', 'today']);
+  const LESSONS = ['published', 'draft', 'classSchedule', 'exchangeOptions'];
+  function untouched(before, after, action, payload) {
+    const same = (a, b) => a === b || JSON.stringify(a) === JSON.stringify(b);
+    if (before.scope !== after.scope || before.term?.id !== after.term?.id) return false;
+    const ids = new Set(), walk = v => { if (typeof v === 'string') ids.add(v); else if (v && typeof v === 'object') Object.values(v).forEach(walk); };
+    walk(payload);
+    const rows = (view, field) => (Array.isArray(view[field]) ? view[field] : []).filter(x => x && ids.has(x.id));
+    if (!['requests', 'notices'].every(field => same(rows(before, field), rows(after, field)))) return false;
+    if (NAMED.includes(action)) return LESSONS.every(field => same(rows(before, field), rows(after, field)));
+    return [...new Set([...Object.keys(before), ...Object.keys(after)])].every(k => PASSING.has(k) || same(before[k], after[k]));
+  }
+
+  // The long lists of an answer come by column, with each repeated text once (services/…/timetable/pack.js).
+  function unpack(view) {
+    if (!view || !view.packed) return view;
+    const { packed, ...rest } = view;
+    for (const [field, { order, shapes }] of Object.entries(packed)) {
+      const made = shapes.map(({ keys, columns }) => columns[0].v.map((_, i) => {
+        const row = {};
+        keys.forEach((k, c) => { const { d, v } = columns[c]; row[k] = d ? d[v[i]] : v[i]; });
+        return row;
+      }));
+      const next = shapes.map(() => 0);
+      rest[field] = order ? order.map(s => made[s][next[s]++]) : made[0];
+    }
+    return rest;
+  }
   // A large answer names lessons already in it by id. The references are local to this one answer.
   function expand(view) {
     if (!view || !view.lessonRefs) return view;
@@ -381,8 +412,8 @@
       let response = null, next = null;
       try {
         const { expectedAction, empty, ...wire } = command;
-        response = await call(ROUTE, wire);
-        next = expand(response && response.body);
+        response = await call(ROUTE, { ...wire, packed: true });
+        next = expand(unpack(response && response.body));
       } catch (_) { response = null; next = null; }
       if (!alive) return fail('gone');
       lock = null; S.busy = false;
@@ -435,14 +466,31 @@
       // A write. After 'stale' or 'denied' the window reads again, so that the page and the menu are current.
       async write(action, payload = {}) {
         if (!S.view) return fail('failed');
-        const done = await send({ ...base(action, payload), requestId: requestId() }, true);
+        let seen = S.view, done = await send({ ...base(action, payload), requestId: requestId() }, true);
+        // One number counts every change of the whole school, so a colleague who only opened a notice makes this command 'stale'.
+        // The server refused it and wrote nothing. When everything it was pressed on is still as it was on screen, it is sent
+        // again as a new command; when something of it changed, the person is told.
+        for (let i = 0; i < 4 && !done.ok && done.error === 'stale'; i++) {
+          await new Promise(resolve => setTimeout(resolve, Math.random() * 200 * i));
+          const now = await api.read();
+          if (!alive || !now.ok || now.view.version === seen.version || !untouched(seen, now.view, action, payload)) return done;
+          seen = now.view;
+          done = await send({ ...base(action, payload), requestId: requestId() }, true);
+        }
         // 'memo': somebody saved the 메모지 first; the page shows that text beside mine.
         if (!done.ok && (done.error === 'stale' || done.error === 'denied' || done.error === 'memo')) await api.read();
         return done;
       },
       async query(action, payload = {}) {
         if (!S.view) return fail('failed');
-        const done = await send(base(action, payload), false);
+        const seen = S.view;
+        let done = await send(base(action, payload), false);
+        // A question writes nothing: when a colleague changed something else meanwhile it is simply asked again.
+        if (!done.ok && done.error === 'stale') {
+          const now = await api.read();
+          if (!alive || !now.ok || now.view.version === seen.version || !untouched(seen, now.view, action, payload)) return done;
+          done = await send(base(action, payload), false);
+        }
         if (!done.ok && (done.error === 'stale' || done.error === 'denied')) await api.read();
         return done;
       },

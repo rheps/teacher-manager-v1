@@ -1,5 +1,5 @@
 {
-  "releaseVersion": "1.0",
+  "releaseVersion": "1.01",
   "centralChatSenderUrl": "https://tm6-central-41649322448.asia-northeast3.run.app",
   "updateRepository": "rheps/teacher-manager-v1",
   "minimumAppsScriptVersion": "5.11.0",

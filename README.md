@@ -16,14 +16,14 @@
 
 ## 설치하기 전에
 
-- **1.0은 공개 현장시험판입니다. 지금은 개발자가 Google에 테스트 사용자로 등록한 계정만 로그인할 수 있습니다.**
+- **1.01은 공개 현장시험판입니다. 지금은 개발자가 Google에 테스트 사용자로 등록한 계정만 로그인할 수 있습니다.**
 - 경기도교육청 학교 계정(`goedu.kr`)으로 로그인합니다.
 - PC에 Teacher Manager 5.x가 설치되어 있으면 먼저 제거합니다.
 - 64비트 Windows 10 또는 Windows 11에서 씁니다.
 
 ## 설치하기
 
-1. [최신 버전 페이지](https://github.com/rheps/teacher-manager-v1/releases/latest)에서 `TeacherManager-Setup-1.0.exe`를 내려받습니다.
+1. [최신 버전 페이지](https://github.com/rheps/teacher-manager-v1/releases/latest)에서 `TeacherManager-Setup-1.01.exe`를 내려받습니다.
 2. 내려받은 파일을 두 번 누릅니다.
 3. 「Windows의 PC 보호」 창이 나오면 **추가 정보 → 실행**을 누릅니다.
 4. **다음**을 누르고, 설치가 끝나면 **마침**을 누릅니다.

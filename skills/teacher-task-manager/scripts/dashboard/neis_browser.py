@@ -55,6 +55,7 @@ def close_kind(says: str, buttons: list) -> str:
 # NEIS-SLOW-01 (owner 2026-12-18, after NEIS was overloaded at school): how long a slow NEIS is waited for, in seconds.
 # SLOW: the first screen, each menu, the attendance page, the grade and class. SLOW_DAY: the table of one day.
 SLOW, SLOW_DAY = 60.0, 90.0
+EMPTY = 12.0   # NEIS-EMPTY-01: how long a table has to stay without a student before the day counts as one without classes
 
 
 class NeisError(Exception):
@@ -208,7 +209,7 @@ PAGE_JS = r"""
       let total = 0; { const w = document.createTreeWalker(document.body || document, NodeFilter.SHOW_TEXT); let n;
         while ((n = w.nextNode())) { const m = n.data.trim().match(/^Total\s*(\d+)$/); if (m && shown(n.parentElement)) { total = +m[1]; break; } } }
       return { attendance: !!date && !!g, date: date ? date.value : '', head: heading(), loading: loading(), total, grade: combo('계열학년학과'), cls: combo('반'),
-        year: combo('학년도'), cols, rows: Object.values(rows), canSave: !!save && !off(save), canClose: !!shut && !off(shut),
+        year: combo('학년도'), cols, rows: Object.values(rows), drawn: g ? [...g.querySelectorAll('[role=gridcell]')].filter(c => /^\d+행/.test(label(c))).length : 0, canSave: !!save && !off(save), canClose: !!shut && !off(shut),
         dialog: d ? { text: text(d).slice(0, 300), says: says(d), buttons: all('[role=button],button', d).map(text).filter(Boolean) } : null };
     },
     find(what) {
@@ -238,6 +239,9 @@ PAGE_JS = r"""
       if (!hit()) { e.scrollIntoView({ block: 'center' }); r = e.getBoundingClientRect(); x = r.x + r.width / 2; y = r.y + r.height / 2; }
       return { found: true, x, y, hit: hit(), value: e.value || '' };
     },
+    // NEIS-EMPTY-01: the table brought on screen. On a low window it can lie below the edge, and a table may draw its rows
+    // only once it is in view. Nothing is pressed.
+    show() { const g = grid(); if (g) g.scrollIntoView({ block: 'center' }); return !!g; },
     // NEIS-ROWS-01: where the mouse wheel turns the table: over a 성명 cell in view (never a cell that is edited), at the
     // height of the middle of the table's part on screen.
     spot() {
@@ -462,16 +466,25 @@ class NeisPage:
         self.until(lambda: not self.state()["loading"], "LOADING", SLOW_DAY)
         self.click(button="조회")
         time.sleep(0.5)
-        empty = [0.0]
+        empty, brought = [0.0], [False]
 
         def loaded():
-            # A day without classes: NEIS empties the table and keeps the old heading.
+            # A day without classes: NEIS empties the table and keeps the old heading. NEIS-EMPTY-01 (owner 2026-12-29, his
+            # capture: every school day of December came back as a day without classes): 3 seconds without a row said so
+            # before. Now the table is brought on screen first and has to stay empty for EMPTY seconds, and a table that
+            # says it has students (a total, cells of rows, the heading of this very day) is one that was not read.
             now = self.state()
             if now["rows"] or now["loading"] or now["date"] != day or now["dialog"]:
                 empty[0] = 0.0
             else:
                 empty[0] = empty[0] or time.monotonic()
-                if time.monotonic() - empty[0] > 3:
+                stood = time.monotonic() - empty[0]
+                if stood > 1.5 and not brought[0]:
+                    brought[0] = True
+                    self._eval(f"{PAGE_JS}.show()")
+                if stood > EMPTY:
+                    if now["total"] or now["drawn"] or (now["head"] or {}).get("date") == day:
+                        raise NeisError("TABLE_PART", iso)
                     return now
             return self.settled(day)
 

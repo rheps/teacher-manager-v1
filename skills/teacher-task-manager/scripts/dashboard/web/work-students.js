@@ -35,7 +35,7 @@
     added: '새 학생', moved: '반이나 번호가 바뀐 학생', left: '파일에 없는 학생', same: '바뀌지 않은 학생', uncertain: '확인이 필요한 학생',
     why: { twice: '파일에 반과 번호가 같은 학생이 둘 이상 있어요.', apart: '두 파일에서 이 학생의 번호가 달라요.',
       gone: '명단에서 재적이 아닌 학생이에요.', name: '이름이 같은 학생이 있어요.', taken: '명단의 같은 반, 같은 번호에 다른 학생이 있어요.' },
-    unread: '이 파일을 학생 명단으로 읽지 못했어요. 바뀐 내용은 없어요.', unopened: '이 파일을 열지 못했어요.',
+    unread: '이 파일을 학생 명단으로 읽지 못했어요. 바뀐 내용은 없어요.', unopened: '이 파일을 열지 못했어요.', locked: '암호가 걸린 파일이라 열 수 없어요. 암호를 풀고 저장해서 다시 넣어 주세요.',
     stale: '그사이 명단이 바뀌어 다시 읽었어요.', invalid: '입력한 내용을 확인해 주세요.', failed: '학생 명단을 읽지 못했어요.',
     lost: '결과를 확인하지 못해 명단을 다시 읽었어요.', changed: '학생 명단을 바꿨어요.', saved: '저장했어요.',
     empty: '명단에 학생이 아직 없어요.', saveFailed: '파일을 저장하지 못했어요.', denied: '전교생 명단 담당자만 볼 수 있어요.',
@@ -152,7 +152,7 @@
 
     const fileName = part => html`<b class="wk-file" title=${part.name}>${part.name}</b>`;
     const bad = parts.filter(p => p.error);
-    const badList = bad.length ? html`<ul class="wk-list wk-bad">${bad.map(p => html`<li>${fileName(p)}<span class="wk-why">${T.unopened}</span></li>`)}</ul>` : null;
+    const badList = bad.length ? html`<ul class="wk-list wk-bad">${bad.map(p => html`<li>${fileName(p)}<span class="wk-why">${p.locked ? T.locked : T.unopened}</span></li>`)}</ul>` : null;
     const where = r => html`<span class="wk-where">${classOf(r)} · ${T.number(r.number)}</span>`;
     const leaveStatuses = statuses.filter(s => s !== ENROLLED);
 
@@ -224,9 +224,9 @@
         try { out = source.size > FILE_MAX ? null : await bridge('student_list_read', source.name, await source.data()); } catch (_) { out = null; }
         parts.push(out && Array.isArray(out.rows) && (out.rows.length || (out.loose || []).length || out.grid)
           ? { name: source.label || source.name, rows: out.rows, loose: out.loose || [], grid: out.grid || null, cols: [], grade: '', group: '' }
-          : { name: source.label || source.name, error: true, rows: [], loose: [], grid: null, cols: [] });
+          : { name: source.label || source.name, error: true, locked: !!out && out.error === 'locked', rows: [], loose: [], grid: null, cols: [] });
       }
-      if (parts.every(p => p.error)) { setPop(null); warn(T.unread); return; }
+      if (parts.every(p => p.error)) { setPop(null); warn(parts.every(p => p.locked) ? T.locked : T.unread); return; }
       setPop({ kind: 'file', parts });
     };
     const fromFiles = list => take(Array.from(list || []).map(file => ({ name: file.name, size: file.size, data: () => base64(file) })));
@@ -298,7 +298,7 @@
         onDragOver=${e => { e.preventDefault(); if (files) setOver(true); }} onDragLeave=${() => setOver(false)}
         onDrop=${e => { e.preventDefault(); setOver(false); fromFiles(e.dataTransfer && e.dataTransfer.files); }}>
         <b>${T.drop}</b>${WEB ? html`<${PcTag} />` : null}
-        ${WEB ? null : html`<input type="file" hidden multiple accept=".xlsx,.xls,.csv" ref=${picker} onChange=${e => { const list = Array.from(e.target.files || []); e.target.value = ''; fromFiles(list); }} />`}
+        ${WEB ? null : html`<input type="file" hidden multiple accept=".xlsx,.xlsm,.xls,.csv" ref=${picker} onChange=${e => { const list = Array.from(e.target.files || []); e.target.value = ''; fromFiles(list); }} />`}
       </div>` : null}
       <section class="tt-card wk-card">
         <div class="wk-bar">

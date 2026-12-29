@@ -492,6 +492,9 @@ class NeisAuto:
                 job["result"].append({"date": day, "cols": state["cols"] if state["rows"] else [], "rows": state["rows"],
                                       "closed": bool(state["rows"]) and not state["canSave"], "sig": signature(state)})
                 job["done"] += 1
+            # NEIS-EMPTY-01: several days asked for and not one student read on any of them: the page was not read.
+            if len(days) > 1 and not any(d["rows"] for d in job["result"]):
+                raise NeisError("TABLE_PART", days[0])
 
         return self._start("read", len(days), work)
 

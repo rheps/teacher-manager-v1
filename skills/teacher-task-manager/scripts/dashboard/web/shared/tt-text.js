@@ -515,7 +515,7 @@
       replaces: half => half + '학기에 전에 불러온 시수표는 모두 지워집니다.',
       unplaces: n => '기초 시간표에 놓은 수업 ' + n + '시간이 자리를 잃어요.',
       loadCancel: '취소', loadGo: '실행', loadDone: '시수표를 불러왔어요.',
-      fileBad: '파일을 읽지 못했어요.', fileKind: 'xlsx, xls, csv 파일만 불러올 수 있어요.', fileBig: '파일이 너무 커요.',
+      fileBad: '파일을 읽지 못했어요.', fileLocked: '암호가 걸린 파일이라 열 수 없어요. 암호를 풀고 저장해서 다시 넣어 주세요.', fileKind: 'xlsx, xlsm, xls, csv 파일만 불러올 수 있어요.', fileBig: '파일이 너무 커요.',
       fileShape: '이 파일에서 학년과 반이 적힌 열을 찾지 못했어요.', fileEmpty: '읽을 행이 없어요.',
       /* 시수표 등록부 (planning-09, -33) */
       regTeachers: '교사', people: n => n + '명', hoursOf: n => n + '시간',
@@ -705,7 +705,8 @@
 
     /* 선택 과목 반 */
     course: {
-      roster: '학생 명렬', rosterCount: n => n + '명', rosterNone: '넣은 학생이 없어요. [명렬 붙여 넣기]로 반 · 번호 · 이름을 넣어 주세요.',
+      roster: '학생 명렬', rosterCount: n => n + '명', rosterNone: '아직 학생이 없어요.',
+      take: '전교생 명단에서 가져오기', takeNone: '전교생 명단에 이 학년 학생이 없어요.', takeDenied: '전교생 명단 담당자만 가져올 수 있어요.',
       paste: '명렬 붙여 넣기', pasteHint: '엑셀에서 반 · 번호 · 이름 세 칸을 복사해 붙여 넣어 주세요. 같은 반 · 번호가 이미 있으면 이름을 바꿔요.',
       pasteRead: n => n + '줄을 읽었어요.', pasteBad: n => '반 · 번호 · 이름을 읽지 못한 줄 ' + n + '개는 뺐어요.',
       pastePut: '넣기', pasted: n => '학생 ' + n + '명을 넣었어요.', pasteStop: n => n + '명까지 넣고 멈췄어요. ',

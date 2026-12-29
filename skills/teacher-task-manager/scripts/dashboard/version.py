@@ -137,7 +137,8 @@
 #       "Teacher Manager" 1.0. RENAME-V1-02 (owner 2026-12-28): folders, executables, registry and mutex names
 #       lost the 6 too ("TeacherManager", brity_bridge.app_identity); Setup moves an install made under the old name.
 # v1.0: the first version under the name Teacher Manager (the Supabase program that was called 6.0).
-APP_VERSION = "1.0"
+# v1.01: found by the whole-school test: many teachers in the timetable at once, students from the school list, hours sheet.
+APP_VERSION = "1.01"
 
 BRANDING = {
     "name": "Teacher Manager",  # = brity_bridge.app_identity.APP_NAME: the Home window title

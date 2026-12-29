@@ -352,6 +352,9 @@
       const line = { row: r + 1, serial: get('serial'), teacher: get('teacher'), subject: get('subject'), short: get('short'), hours };
       // A row of sums, and a row that only carries a number or a name, is not a row of the table.
       if ([line.serial, line.teacher, line.subject, line.short].some(c => /^(총계|합계|소계|계|시수\s*계|학급\s*계)$/.test(c.replace(/\s/g, '')))) continue;
+      // The totals under the last teacher often have no word beside them: a row without a name whose numbers are the sums so far.
+      if (![line.serial, line.teacher, line.subject, line.short].some(c => c.trim())
+        && hours.filter(h => String(h[1]).trim()).every(([k, value]) => Number(value) === lines.reduce((sum, l) => sum + (Number((l.hours.find(h => h[0] === k) || [])[1]) || 0), 0))) continue;
       if (!hours.length && !line.subject && !line.short) continue;
       lines.push(line);
     }
@@ -375,12 +378,12 @@
     const can = !p.off && !busy && !!p.readSheet;
     const take = async file => {
       if (!file || !can) return;
-      if (!/\.(xlsx|xls|csv)$/i.test(file.name)) { p.say(L.fileKind); return; }
+      if (!/\.(xlsx|xlsm|xls|csv)$/i.test(file.name)) { p.say(L.fileKind); return; }
       if (file.size > FILE_MAX) { p.say(L.fileBig); return; }
       setBusy(true);
       let out = null;
       try { out = await p.readSheet(file.name, await base64(file)); } catch (_) { out = null; }
-      if (!out || out.error || !Array.isArray(out.sheets)) { setBusy(false); p.say(L.fileBad); return; }
+      if (!out || out.error || !Array.isArray(out.sheets)) { setBusy(false); p.say(out && out.error === 'locked' ? L.fileLocked : L.fileBad); return; }
       const sheet = out.sheets.map(x => sheetRows(x.grid || [])).find(x => x && x.lines.length) || null;
       if (!sheet) { setBusy(false); p.say(out.sheets.some(x => sheetRows(x.grid || [])) ? L.fileEmpty : L.fileShape); return; }
       if (sheet.lines.length > LINES_MAX || sheet.classes.length > 150) { setBusy(false); p.say(L.fileBig); return; }
@@ -417,7 +420,7 @@
         onDragOver=${e => { e.preventDefault(); if (can) setOver(true); }} onDragLeave=${() => setOver(false)}
         onDrop=${e => { e.preventDefault(); setOver(false); take(e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0]); }}>
         <b>${busy ? L.dropBusy : L.drop}</b>
-        <input type="file" hidden ref=${input} accept=".xlsx,.xls,.csv" onChange=${e => { const file = e.currentTarget.files[0]; e.currentTarget.value = ''; take(file); }} /></div>
+        <input type="file" hidden ref=${input} accept=".xlsx,.xlsm,.xls,.csv" onChange=${e => { const file = e.currentTarget.files[0]; e.currentTarget.value = ''; take(file); }} /></div>
       <${Card} title=${L.loaded}>
         <table class="wk-table tt-loads"><colgroup><col class="c-term" /><col /><col class="c-n" /><col class="c-n" /><col class="c-n" /><col class="c-sum" /><col class="c-at" /></colgroup>
           <thead><tr><th>${L.loadHead.term}</th><th>${L.loadHead.file}</th><th class="n">${L.loadHead.rows}</th><th class="n">${L.loadHead.teachers}</th><th class="n">${L.loadHead.subjects}</th><th class="n">${L.loadHead.hours}</th><th class="n">${L.loadHead.at}</th></tr></thead>

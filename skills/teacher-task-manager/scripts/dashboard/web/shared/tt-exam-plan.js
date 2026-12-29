@@ -86,7 +86,9 @@
     const kindTo = to => {
       if (to === kind) return;
       if (seats) { const { kind: _, ...own } = c; had.current = { ...(exam ? {} : { subjects: had.current.subjects }), ...own }; }
-      const { subjects, ...rest } = had.current;
+      // A cell that is filled for the first time begins without the 가상학급.
+      const spare = (term && term.virtual && term.virtual[at.grade]) || [], first = !seats && !Object.keys(had.current).length;
+      const { subjects, ...rest } = first && spare.length ? { off: spare } : had.current;
       if (!to || to === 'lesson') save(to ? { kind: to } : null);
       else save({ ...rest, kind: to, ...(to === 'exam' ? { subjects: subjects || [] } : {}) });
     };
