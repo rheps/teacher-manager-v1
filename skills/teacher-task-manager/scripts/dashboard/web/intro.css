@@ -1,0 +1,29 @@
+/* INTRO-VIDEO-01 (owner 2026-12-18 「팝업 내용 수정했어. … 이 내용이 다 들어갈 수 있게 영상 다시만들어줘.」): every introduction popup
+   shows a video (intro-video/<id>.mp4 next to intro.js: 1072 x 400, silent, one loop) and the owner's sentences under it.
+   The CSS pictures of INTRO-POPUP-01 (.tmi-art and its kits and keyframes) and LINK-PROMO-ART-01 (attendance.css
+   .att-promo-*) are gone. The video takes the old picture's place: the popup's whole width at 536 : 200, the same rounding,
+   and a --tm-* colour until its first frame shows. It is decorative (aria-hidden) and takes no press.
+   Used by attendance.js IntroDialog (.att-dlg.tmi-dlg) and app.js's popup of 기본 설정 (.mg-dialog.tmi-dlg). */
+.tmi-video{display:block;width:100%;height:auto;aspect-ratio:536/200;margin:12px 0 14px;border-radius:var(--tm-radius-lg);
+  background:var(--tm-surface);object-fit:cover;pointer-events:none}
+/* the sentences under the video: a line ends between words, never inside one; the owner's bold words are <strong> */
+.tmi-say{word-break:keep-all;overflow-wrap:anywhere}
+.tmi-say strong{font-weight:800;color:var(--tm-ink)}
+/* 기본 설정 (app.js setupIntroOpen): the window's own popup (.mg-dialog) with the padding and title of the other windows'
+   popup (.att-dlg); its width is below (INTRO-SIZE-B-01) */
+.mg-dialog.tmi-dlg{padding:20px 22px}
+.tmi-dlg h2{margin:0 0 6px;font-size:16px;line-height:1.4}
+/* INTRO-SIZE-B-01 (owner 2026-12-18 「팝업 영상이 너무 작아. 그 아래 글씨도 너무 작아. 그리고 그 아래 글씨 줄간격도 너무
+   좁아.」, then 「b」 on the mockup prototype-2026-12-18-intro-size.html): the popup is 880 px wide, so the video fills it
+   at 836 x 312; the sentences are 16 px with a line height of 1.75 and 8 px between two; the title and the buttons stay.
+   The 출결관리 · 도우미 · 학부모 알림장 windows (attendance.js DialogHost gives an intro popup the class tmi-dlg) change their
+   height with the screen: there the popup may use 90 % of the window's height (.att-dlg max-height), and the tallest popup
+   needs at most 370 px besides its video, so its width is capped at (90vh - 370px) x 536/200 + the 44 px side padding, but
+   never below the old 580 px. A window 820 px high is not capped. The 기본 설정 window is always 966 x 683 (HOME-FIXED-01),
+   where 880 px fits. */
+.att-dlg.tmi-dlg{width:min(880px,92%,max(580px,calc((90vh - 370px) * 2.68 + 44px)))}
+.mg-dialog.tmi-dlg{width:min(880px,100%)}
+.tmi-dlg .tmi-say{font-size:16px;line-height:1.75;margin:0 0 8px}
+/* the last sentence keeps today's gap to the buttons */
+.tmi-dlg .tmi-say:last-of-type{margin-bottom:0}
+.mg-dialog.tmi-dlg .mg-btns{margin-top:22px}

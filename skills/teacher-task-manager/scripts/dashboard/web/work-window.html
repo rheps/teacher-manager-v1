@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>학교 업무</title>
+<link rel="stylesheet" href="app.css">
+<link rel="stylesheet" href="attendance.css">
+<link rel="stylesheet" href="shared/tt.css">
+<link rel="stylesheet" href="work.css">
+</head>
+<body class="att-win-page" data-tool="work">
+<!-- 학교 업무 (owner 2026-12-25; step 4: for every teacher of a school): a top-level window of its own (WIN-TOOL-01). This page
+     never loads app.js: Home owns sign-in and the cards. work.js is the frame and the menu (shared/tt-parts.js); each page is a work-*.js file after it. -->
+<div id="att-root"></div>
+<script src="vendor/preact-10.29.8.min.umd.js"></script>
+<script src="vendor/preact-hooks-10.29.8.umd.js"></script>
+<script src="vendor/htm-3.1.1.umd.js"></script>
+<script src="tm-wire.js"></script>
+<script src="shared/tt-text.js"></script>
+<script src="shared/tt-core.js"></script>
+<script src="shared/tt-parts.js"></script>
+<script src="shared/att-core.js"></script>
+<script src="shared/work-pad.js"></script>
+<script src="shared/form-snap.js"></script>
+<script src="shared/form-sheet.js"></script>
+<script src="work.js"></script>
+<script src="work-form.js"></script>
+<script src="work-collect.js"></script>
+<script src="work-consent.js"></script>
+<script src="work-sign.js"></script>
+<script src="work-clubs.js"></script>
+<script src="work-meals.js"></script>
+<script src="work-students.js"></script>
+<script src="work-duty.js"></script>
+<script src="tool-window.js"></script>
+</body>
+</html>

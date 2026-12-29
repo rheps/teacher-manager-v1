@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>일정 · 할 일</title>
+<link rel="stylesheet" href="app.css">
+<link rel="stylesheet" href="attendance.css">
+<link rel="stylesheet" href="agenda.css">
+</head>
+<body class="att-win-page" data-tool="agenda">
+<!-- AGENDA-WIN-01 (owner 2026-12-22): 「일정 · 할 일」, a top-level window of its own (WIN-TOOL-01). This page never loads
+     app.js: Home owns sign-in and the cards. agenda.js draws the frame and the screens 오늘 일정 and 할 일;
+     shared/agenda-core.js reckons the day's rows. attendance.css gives the frame the look of the other tool windows. -->
+<div id="att-root"></div>
+<script src="vendor/preact-10.29.8.min.umd.js"></script>
+<script src="vendor/preact-hooks-10.29.8.umd.js"></script>
+<script src="vendor/htm-3.1.1.umd.js"></script>
+<script src="tm-wire.js"></script>
+<script src="shared/agenda-core.js"></script>
+<script src="agenda.js"></script>
+<script src="tool-window.js"></script>
+</body>
+</html>

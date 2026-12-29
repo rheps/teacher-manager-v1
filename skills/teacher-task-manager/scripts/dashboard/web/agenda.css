@@ -1,0 +1,244 @@
+/* AGENDA-WIN-01: the screens of the 「일정 · 할 일」 window (agenda.js). The frame (left menu, title row, popups, toast) is
+   attendance.css; this file holds only what the two screens add. Colours, radii and shadows are the --tm-* tokens of
+   app.css :root; no colour is made here. A list row is one line and cuts its text with 「…」 (NO-WRAP-01). */
+/* The body is the measure of the cards: 100cqh is the room it has for them (its own height without its padding). */
+.ag .ag-body{container-type:size;padding:var(--tm-space-4) var(--tm-space-7) var(--tm-space-6) var(--tm-space-5)}
+.ag-page{display:flex;flex-direction:column}
+.ag-title-n{margin-left:10px;font-size:14px;font-weight:500;color:var(--tm-faint)}
+.ag-menu-n{margin-left:auto;font-size:12.5px;font-weight:600;color:var(--tm-sub)}
+.att-menu-rail .ag-menu-n{display:none}
+
+/* The cards keep their size whatever they hold: the list inside scrolls (owner 「그리드 사이즈 변하게 하지마」). A tall card
+   is as high as the body's room, a low one half of it, and none is lower than the mockup's sizes. One 카테고리 is one
+   wide card, two stand side by side, three and more go two a row (2-2-1, 2-2-2, 2-2-2-2 …): the rows keep the height
+   of two rows a window, and the page scrolls to the rows below. */
+.ag-grid,.ag-halves{display:grid;gap:var(--tm-space-4)}
+.ag-gridn{grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-auto-rows:max(268px,calc((100cqh - var(--tm-space-4)) / 2))}
+.ag-grid2,.ag-halves{grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:max(548px,100cqh)}
+.ag-grid1{grid-template-columns:minmax(0,1fr);grid-template-rows:max(548px,100cqh)}
+.ag-card{min-width:0;min-height:0;display:flex;flex-direction:column;overflow:hidden;background:var(--tm-white);border:1px solid var(--tm-line);border-radius:var(--tm-radius-lg)}
+.ag-card-h{flex:none;display:flex;align-items:center;gap:8px;min-height:42px;padding:0 6px 0 var(--tm-space-5);border-bottom:1px solid var(--tm-line)}
+.ag-card-h h3{margin:0;min-width:0;font-size:15px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ag-card-h .att-plus,.ag-card-h .ag-more{flex:none}
+.ag-card-n{font-size:13px;color:var(--tm-faint);white-space:nowrap}
+.ag-fill{flex:1}
+.ag-list{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:2px 6px 2px var(--tm-space-4);outline:0}
+.ag-card-f{flex:none;display:flex;align-items:center;min-height:34px;padding:0 var(--tm-space-4);border-top:1px solid var(--tm-line)}
+.ag-empty{margin:0;padding:14px 4px;font-size:13.5px;color:var(--tm-sub)}
+.ag-card-f:empty{border-top-color:transparent}
+.ag-in{margin:8px 2px}
+.ag .ag-body > .ag-fail{box-sizing:border-box;width:max-content;min-width:0;max-width:100%;margin:96px auto 0}
+
+.ag-row{display:flex;align-items:center;gap:8px;height:34px;padding:0 0 0 4px;border-bottom:1px solid var(--tm-line)}
+.ag-row:last-child{border-bottom:0}
+.ag-ck{flex:none;width:15px;height:15px;margin:0;accent-color:var(--tm-blue);cursor:pointer}
+.ag-row-t{flex:1 1 auto;min-width:0;height:100%;display:flex;align-items:center;gap:10px;padding:0;border:0;background:none;text-align:left;font:inherit;font-size:14px;color:var(--tm-ink);white-space:nowrap;overflow:hidden;cursor:pointer}
+/* The title keeps its place first; the start of the 세부 내용 follows in grey and gives way to it. */
+.ag-row-tt{flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis}
+.ag-row-nt{flex:1 1 0;min-width:0;overflow:hidden;text-overflow:ellipsis;font-size:12.5px;color:var(--tm-faint)}
+.ag-row-t:not(:has(.ag-row-nt)) .ag-row-tt{flex:1 1 auto}
+.ag-row-t:focus-visible{outline:2px solid var(--tm-blue);outline-offset:-2px;border-radius:var(--tm-radius-sm)}
+.ag-row-t.ag-plain{cursor:default;display:flex;align-items:center}
+span.ag-row-t.ag-plain{display:block;line-height:34px;text-overflow:ellipsis}
+.ag-row-t.ag-duty{font-weight:700}
+.ag-duty-rest{margin:12px 0 4px;font-size:12.5px}
+.ag-done span.ag-row-t.ag-plain{color:var(--tm-faint);text-decoration:line-through}
+.ag-done .ag-row-tt{color:var(--tm-faint);text-decoration:line-through}
+.ag-wait{opacity:.55}
+.ag-rest{display:flex;justify-content:flex-end;padding:6px 6px 4px}
+.ag-rest.ag-center{justify-content:flex-start;padding-left:4px}
+.ag-link,.ag-fold{padding:0;border:0;background:none;font:inherit;font-size:13px;cursor:pointer;white-space:nowrap}
+.ag-link{font-weight:600;color:var(--tm-blue-deep)}
+.ag-fold{color:var(--tm-sub)}
+.ag-fold::before{content:"▸";margin-right:6px;font-size:11px}
+.ag-link:focus-visible,.ag-fold:focus-visible{outline:2px solid var(--tm-blue);outline-offset:2px;border-radius:var(--tm-radius-xs)}
+
+.ag-more{position:relative;flex:none;display:inline-flex}
+.ag-pop{position:absolute;right:0;top:100%;z-index:40;display:flex;flex-direction:column;min-width:132px;padding:4px;background:var(--tm-white);border:1px solid var(--tm-line);border-radius:var(--tm-radius-md);box-shadow:var(--tm-shadow-pop)}
+.ag-pop.ag-pop-up{top:auto;bottom:100%}
+.ag-pop button{height:34px;padding:0 12px;border:0;border-radius:var(--tm-radius-sm);background:none;text-align:left;font:inherit;font-size:13.5px;color:var(--tm-ink);white-space:nowrap;cursor:pointer}
+.ag-pop button:hover,.ag-pop button:focus-visible{background:var(--tm-fill);outline:0}
+.ag-pop button.ag-off{color:var(--tm-faint)}
+.ag-sep{height:1px;margin:4px 0;background:var(--tm-line)}
+
+/* 오늘 일정: one line a row; what is over is dim, what is going on has the light blue ground, the blue line is now. */
+.ag-trow{display:flex;align-items:center;gap:10px;min-height:44px;padding:0 6px 0 4px;border-bottom:1px solid var(--tm-line)}
+.ag-trow.ag-top{min-height:38px}
+.ag-time{flex:none;width:44px;display:flex;flex-direction:column;line-height:1.25}
+.ag-time b{font-size:13.5px;font-weight:700;color:var(--tm-ink)}
+.ag-time i{font-size:12px;font-style:normal;color:var(--tm-faint)}
+.ag-trow .att-chip{flex:none;min-width:44px;justify-content:center}
+.ag-t{flex:1 1 auto;min-width:0;font-size:14px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ag-sub{flex:0 1 auto;min-width:0;max-width:40%;font-size:12.5px;color:var(--tm-sub);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ag-when{flex:none;font-size:12.5px;color:var(--tm-sub);white-space:nowrap}
+.ag-when-late{font-weight:700;color:var(--tm-amber-text)}
+/* LAB-TO-V6-01: 「진행 중」 at the right end of the row that is going on now. The row keeps its height. */
+.ag-live{font-weight:700;color:var(--tm-blue-deep)}
+.ag-past{opacity:.5}
+.ag-cur{background:var(--tm-blue-soft);border-radius:var(--tm-radius-md);border-bottom-color:transparent}
+.ag-trow.ag-done .ag-t{color:var(--tm-faint);text-decoration:line-through}
+.ag-now{position:relative;height:0;border-top:2px solid var(--tm-blue)}
+.ag-now b{position:absolute;left:0;top:-10px;padding:0 7px;border-radius:var(--tm-radius-pill);background:var(--tm-blue);color:var(--tm-white);font-size:11px;font-weight:700;line-height:18px}
+.ag-chip-school{background:var(--tm-white);color:var(--tm-blue-deep);border-color:var(--tm-blue-line)}
+.ag-chip-class{background:var(--tm-blue-soft);color:var(--tm-blue-deep)}
+/* AGENDA-SCHOOL-01: a lesson a publication changed (수업 시간표 관리's own 「바뀜」), and a 자료집계 in the 마감 card (no tick box). */
+.ag-chip-chg{flex:none;background:var(--tm-white);color:var(--tm-blue-deep);border-color:var(--tm-blue-line)}
+.ag-wk-chg{flex:none;margin-left:4px;font-size:11px;font-weight:700;color:var(--tm-blue-deep)}
+.ag-collect .att-chip{flex:none}
+.ag-ck-none{visibility:hidden;border:0;background:none;flex:none}
+.ag-chip-late{background:var(--tm-amber);color:var(--tm-white)}
+.ag-row .att-chip{flex:none}
+
+/* Popups: a fixed greatest height; only the list inside scrolls (owner 「팝업이 너무 길어지면 안돼서 그래」). */
+.att-dlg.ag-dlg{width:min(440px,92%)}
+.att-dlg.ag-dlg-list{width:min(520px,92%);max-height:min(560px,86%);display:flex;flex-direction:column;overflow:hidden}
+.ag-dlg-rows{flex:1;min-height:0;overflow-y:auto;margin-top:8px;border-top:1px solid var(--tm-line)}
+.ag-dlg-list .att-ov-foot{position:static;flex:none}
+.ag-form{display:grid;grid-template-columns:50px minmax(0,1fr);gap:10px 12px;align-items:center;margin:14px 0 6px}
+.ag-form label,.ag-lab{font-size:13px;color:var(--tm-sub);white-space:nowrap}
+.ag-in-t,.ag-in-n{box-sizing:border-box;width:100%;border:1px solid var(--tm-frame);border-radius:var(--tm-radius-md);background:var(--tm-white);font:inherit;font-size:14px;color:var(--tm-ink)}
+.ag-in-t{height:34px;padding:0 10px}
+.ag-in-n{height:150px;padding:8px 10px;line-height:1.5;resize:vertical}
+.ag-in-t:focus,.ag-in-n:focus{outline:2px solid var(--tm-blue);outline-offset:-1px}
+.ag-in-t.ag-bad{border-color:var(--tm-amber)}
+/* LAYOUT-STABLE-01 (owner 2026-12-22 「높이가 달라지지 않게」): what a popup has to say stands at the right of its title, so
+   the popup keeps its height and every field and button its place. 「추가」 is as high for an 일정 as for a 마감 or a 할 일:
+   its fields are rows of one height, and the 세부 내용 of a 할 일 takes the two rows the others have in its place. */
+.ag-dlg-h{display:flex;align-items:baseline;gap:12px;min-width:0;margin:0 0 6px}
+.att-dlg .ag-dlg-h h4{flex:0 1 auto;min-width:0;margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ag-dlg-say{flex:1 1 0;min-width:0;text-align:right;font-size:13px;font-weight:600;color:var(--tm-amber-text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ag-form-5{grid-template-rows:repeat(5,34px)}
+.ag-form-4{grid-template-rows:repeat(4,34px)}
+.ag-in-n.ag-in-1{height:34px;padding:6px 10px;line-height:20px;resize:none}
+.ag-in-n.ag-in-2{grid-row:span 2;height:78px;resize:none}
+.ag-lab-2{grid-row:span 2;align-self:start;padding-top:8px}
+.ag-chips{display:flex;gap:6px;min-width:0}
+.ag-pick{flex:none;height:30px;padding:0 13px;border:1px solid var(--tm-frame);border-radius:var(--tm-radius-pill);background:var(--tm-fill);font:inherit;font-size:13px;font-weight:600;color:var(--tm-ink2);white-space:nowrap;cursor:pointer}
+.ag-pick.ag-on{background:var(--tm-blue-soft);border-color:var(--tm-blue-line);color:var(--tm-blue-deep)}
+.ag-pick:focus-visible{outline:2px solid var(--tm-blue);outline-offset:1px}
+.ag-what{margin:10px 0 0;font-size:14px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ag-in-n.ag-in-short{height:96px}
+.ag-sel{box-sizing:border-box;height:34px;max-width:100%;padding:0 10px;border:1px solid var(--tm-frame);border-radius:var(--tm-radius-md);background:var(--tm-white);font:inherit;font-size:14px;color:var(--tm-ink)}
+.ag-sel:focus{outline:2px solid var(--tm-blue);outline-offset:-1px}
+.ag-pick{max-width:150px;overflow:hidden;text-overflow:ellipsis}
+.ag-ask{margin:12px 0 0;font-size:14px;line-height:1.5;overflow-wrap:anywhere}
+.ag-ask-sub{margin-top:4px;color:var(--tm-sub)}
+.ag-catadd{flex:none}
+.ag-catadd.ag-off{color:var(--tm-faint)}
+
+/* The whole of a row under the mouse: its title and its 세부 내용 as they were written. It takes no press. */
+.ag-tip{position:fixed;left:0;top:0;z-index:95;visibility:hidden;box-sizing:border-box;width:max-content;min-width:min(280px,calc(100vw - 16px));max-width:min(440px,calc(100vw - 16px));max-height:min(360px,calc(100vh - 16px));overflow:hidden;
+  padding:10px 13px;background:var(--tm-white);border:1px solid var(--tm-line);border-radius:var(--tm-radius-md);box-shadow:var(--tm-shadow-pop);pointer-events:none}
+.ag-tip b{display:block;font-size:13.5px;font-weight:700;line-height:1.45;color:var(--tm-ink);overflow-wrap:anywhere}
+.ag-tip p{margin:6px 0 0;font-size:13px;line-height:1.55;color:var(--tm-ink2);white-space:pre-wrap;overflow-wrap:anywhere}
+
+/* 주간 일정: five days side by side. The day names stay while the days scroll; an all-day 일정 is one bar over its days.
+   A lesson is light blue, a 제출 마감 amber, an 일정 with a time plain; a line is one line. */
+.ag-week{height:max(548px,100cqh)}
+/* The week in the head row: ‹ 12/21 – 12/25 ›. The dates keep one width, so ‹ and › stay where they are from week to week. */
+.ag-wk{flex:none;display:inline-flex;align-items:center;gap:2px;margin-left:2px}
+.ag-wk-go{width:28px;height:28px;padding:0 0 2px;border:0;border-radius:var(--tm-radius-sm);background:none;font:inherit;font-size:20px;line-height:1;color:var(--tm-ink2);cursor:pointer}
+.ag-wk-range{width:118px;height:28px;padding:0;border:0;border-radius:var(--tm-radius-sm);background:none;font:inherit;font-size:14.5px;font-weight:700;color:var(--tm-ink);font-variant-numeric:tabular-nums;white-space:nowrap;cursor:pointer}
+.ag-wk-go:hover,.ag-wk-range:hover{background:var(--tm-fill)}
+.ag-wk-go:focus-visible,.ag-wk-range:focus-visible{outline:2px solid var(--tm-blue);outline-offset:1px}
+/* LAYOUT-STABLE-01: the place of what the window has to say is always in the head row; the title no longer takes the
+   row's free width, this place does. One line, cut with … (the whole sentence in its tooltip). */
+.ag .att-head .att-title{flex:none;white-space:nowrap}
+.ag-said{flex:1 1 0;min-width:0;height:28px;display:flex;align-items:center;justify-content:flex-end;gap:2px;font-size:13px;white-space:nowrap}
+.ag-said span{min-width:0;overflow:hidden;text-overflow:ellipsis}
+.ag-said-warn{color:var(--tm-amber-text);font-weight:600}
+.ag-said-muted{color:var(--tm-sub)}
+.ag-wk-scroll{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;display:flex;flex-direction:column;outline:0}
+.ag-wk-head,.ag-wk-band,.ag-wk-cols{display:grid;grid-template-columns:repeat(5,minmax(0,1fr))}
+.ag-wk-head{position:sticky;top:0;z-index:1;flex:none;background:var(--tm-white);border-bottom:1px solid var(--tm-line)}
+.ag-wk-dh{padding:10px 14px;font-size:13.5px;font-weight:700;color:var(--tm-ink2);white-space:nowrap}
+.ag-wk-dh span{margin-left:6px;font-weight:500;color:var(--tm-faint)}
+.ag-wk-dh.ag-on{color:var(--tm-blue-deep);box-shadow:inset 0 -2px 0 var(--tm-blue)}
+.ag-wk-dh.ag-on span{color:var(--tm-blue-deep)}
+.ag-wk-band{flex:none;grid-auto-flow:row dense;row-gap:4px;padding:6px 0;border-bottom:1px solid var(--tm-line)}
+.ag-wk-band > div,.ag-wk-band > button{min-width:0;margin:0 6px;height:26px;padding:0 10px;border-radius:var(--tm-radius-sm);background:var(--tm-blue-soft);color:var(--tm-blue-deep);font-size:12.5px;font-weight:600;line-height:26px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ag-wk-band > .ag-work{background:var(--tm-fill);color:var(--tm-ink2)}
+.ag-wk-cols{flex:1 0 auto}
+.ag-wk-col{min-width:0;padding:6px;border-right:1px solid var(--tm-line)}
+.ag-wk-col:last-child{border-right:0}
+.ag-wk-it{display:flex;align-items:center;gap:8px;height:30px;padding:0 8px;border-radius:var(--tm-radius-sm);font-size:13px;white-space:nowrap}
+.ag-wk-it + .ag-wk-it{margin-top:4px}
+.ag-wk-t{flex:none;min-width:36px;font-size:12px;font-weight:700;color:var(--tm-sub)}
+.ag-wk-x{flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis}
+.ag-wk-it.ag-cls{background:var(--tm-blue-soft)}
+.ag-wk-it.ag-cls .ag-wk-t{color:var(--tm-blue-deep)}
+.ag-wk-it.ag-due{background:var(--tm-amber-soft);color:var(--tm-amber-text)}
+.ag-wk-it.ag-due .ag-wk-t{color:var(--tm-amber-text)}
+.ag-wk-it.ag-done .ag-wk-x{color:var(--tm-faint);text-decoration:line-through}
+
+/* 「추가」: the date and the times are as wide as what they hold; 시작 · 끝 · 하루 종일 stand on one line. */
+.ag-in-t.ag-in-day{width:170px}
+.ag-in-t.ag-in-clock{width:108px;padding:0 8px}
+.ag-in-t:disabled{background:var(--tm-fill);color:var(--tm-faint)}
+.ag-span{display:flex;align-items:center;gap:8px;min-width:0}
+.ag-whole{flex:none;display:inline-flex;align-items:center;gap:6px;margin-left:4px;font-size:13px;color:var(--tm-ink2);white-space:nowrap;cursor:pointer}
+
+/* An 일정 or a 제출 마감 the popup can change is a button: a press on it opens 「일정 수정」 · 「마감 수정」. */
+button.ag-t{align-self:stretch;border:0;background:none;padding:0;font:inherit;font-size:14px;font-weight:600;color:inherit;text-align:left;cursor:pointer}
+button.ag-t:hover{color:var(--tm-blue-deep)}
+.ag-open:focus-visible{outline:2px solid var(--tm-blue);outline-offset:-2px;border-radius:var(--tm-radius-sm)}
+button.ag-wk-it{width:100%;border:0;background:none;font:inherit;font-size:13px;color:var(--tm-ink);text-align:left;cursor:pointer}
+button.ag-wk-it:not(.ag-due):hover{background:var(--tm-fill)}
+.ag-wk-band > button{display:block;border:0;font:inherit;font-size:12.5px;font-weight:600;text-align:left;cursor:pointer}
+.ag-foot-left{margin-right:auto}
+/* A write that failed, or whose result is not known: a band that stays until its ✕ (HINT-TOAST-01). */
+.ag-band-x{flex:none;border:0;background:none;padding:2px 6px;font-size:13px;color:inherit;cursor:pointer;border-radius:6px}
+.ag-band-x:focus-visible{outline:2px solid var(--tm-blue);outline-offset:1px}
+
+/* A finger (a tablet, AGENDA-PHONE-01): the window keeps the PC's layout; what is pressed gets a finger's height. A row
+   is 44px, a tick 22px, a field and a choice 40px. Only heights change: a field keeps its width and its letters, so a
+   row of the popup is as wide as with a mouse and the three kinds of 「추가」 are still one height (rows of 40px). */
+@media (pointer: coarse){
+  .ag-row{height:44px}
+  .ag-ck{width:22px;height:22px}
+  .ag-whole .ag-ck{width:18px;height:18px}
+  .ag-link,.ag-fold{min-height:40px}
+  .ag-in-t{height:40px}
+  .ag-form-5{grid-template-rows:repeat(5,40px)}
+  .ag-form-4{grid-template-rows:repeat(4,40px)}
+  .ag-in-n.ag-in-1{height:40px;padding:9px 10px}
+  .ag-in-n.ag-in-2{height:90px}
+  .ag-pick{height:40px}
+  .ag-wk-go{width:40px;height:40px}
+  .ag-wk-range{height:40px}
+  .ag-band-x{min-width:40px;min-height:40px}
+}
+
+/* 학사일정 (owner 2026-12-25, duty-screens/calendar-month.png): one month, Monday to Friday, always five rows, so a cell
+   is as high in one month as in another; the card is as high as the body's room and its grid scrolls in a low window.
+   A cell holds its day and three lines. Blue is NEIS, green the app's, a day off has the grey cell and the red name. */
+.ag-cal{height:max(548px,100cqh);padding:var(--tm-space-4) var(--tm-space-5) var(--tm-space-5)}
+.ag-cal-h{flex:none;display:flex;align-items:center;gap:8px;min-height:34px;margin-bottom:10px}
+.ag-cal-h b{font-size:16px;font-weight:700;white-space:nowrap}
+.ag-cal .ag-cal-h .att-btn-quiet{background:var(--tm-fill);color:var(--tm-ink2);border-color:var(--tm-frame)}
+.ag-cal .ag-cal-h .att-btn-quiet[aria-disabled="true"]{color:var(--tm-faint);cursor:default;filter:none}
+.ag-cal-grid{flex:1 0 auto;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));grid-template-rows:34px repeat(5,minmax(98px,1fr));border-top:1px solid var(--tm-line);border-left:1px solid var(--tm-line)}
+.ag-cal-grid.ag-cal-six{grid-template-columns:repeat(5,minmax(0,1fr)) minmax(0,.8fr)}
+.ag-cal-wd,.ag-cal-c{min-width:0;border-right:1px solid var(--tm-line);border-bottom:1px solid var(--tm-line)}
+.ag-cal-wd{display:flex;align-items:center;padding:0 10px;font-size:12.5px;font-weight:600;color:var(--tm-sub)}
+.ag-cal-c{display:flex;flex-direction:column;gap:2px;padding:7px 10px 5px;overflow:hidden}
+.ag-cal-c i{flex:none;height:17px;font-style:normal;font-size:12.5px;line-height:17px;color:var(--tm-sub);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ag-cal-today i{font-weight:700;color:var(--tm-blue-deep)}
+.ag-cal-closed{background:var(--tm-fill)}
+.ag-cal-ev,.ag-cal-more{flex:none;box-sizing:border-box;width:100%;height:21px;padding:0 7px;border:0;border-radius:var(--tm-radius-sm);font:inherit;font-size:12.5px;line-height:21px;text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer}
+.ag-cal-neis{background:var(--tm-blue-soft);color:var(--tm-blue-deep)}
+.ag-cal-app{background:var(--tm-green-soft);color:var(--tm-green-text)}
+.ag-cal-ev.ag-cal-off{padding-left:0;background:none;font-weight:600;color:var(--tm-red-text)}
+.ag-cal-more{padding-left:0;background:none;color:var(--tm-sub)}
+.ag-cal-ev:focus-visible,.ag-cal-more:focus-visible{outline:2px solid var(--tm-blue);outline-offset:-2px}
+.ag-form-3{grid-template-rows:repeat(3,34px)}
+.ag-form-3 .ag-in-t.ag-in-day{width:146px}
+.ag-cal-read{grid-template-rows:repeat(3,24px);font-size:14px}
+.ag-cal-read > span:nth-child(even){min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ag-row-t.ag-cal-line{background:none}
+.ag-row-t.ag-cal-line.ag-cal-off{font-weight:600}
+@media (pointer:coarse){
+  .ag-form-3{grid-template-rows:repeat(3,40px)}
+  .ag-cal-grid{grid-template-rows:40px repeat(5,minmax(128px,1fr))}
+  .ag-cal-ev,.ag-cal-more{height:30px;line-height:30px;font-size:13.5px}
+}

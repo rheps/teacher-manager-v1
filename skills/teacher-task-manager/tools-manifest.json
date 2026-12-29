@@ -1,0 +1,19 @@
+{
+  "schema_version": 1,
+  "webview2": {
+    "architecture": "universal",
+    "bootstrapper_filename": "MicrosoftEdgeWebview2Setup.exe",
+    "bootstrapper_sha256": "e99838c51bb3379b244654aa77e33032d42fc2b5d224c5babce432d9fd3dcb28",
+    "bootstrapper_url": "https://go.microsoft.com/fwlink/p/?LinkId=2124703",
+    "file_version": "1.3.251.21",
+    "install_arguments": [
+      "/silent",
+      "/install"
+    ],
+    "license_file": "licenses/webview2-evergreen-terms-en-us.json",
+    "license_id": "Microsoft-Edge-WebView2",
+    "minimum_runtime_version": "146.0.3856.49",
+    "platform": "windows",
+    "publisher_common_name": "Microsoft Corporation"
+  }
+}
